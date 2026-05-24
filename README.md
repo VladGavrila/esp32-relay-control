@@ -1,6 +1,8 @@
 # ESP32 Relay Control
 
-This repo documents how to set up a macOS environment to flash ESP32 modules to control relays over an API to support automated workflows that include hardware control.
+This repo documents how to set up a macOS environment to flash the WT32-ETH01 ESP32 module to control relays over an API to support automated workflows that include hardware control.
+
+![image](images/WT32-ETH01.jpg)
 
 ## Arduino IDE Setup — WT32-ETH01 Builds
 
