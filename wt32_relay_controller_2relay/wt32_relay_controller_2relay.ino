@@ -1,31 +1,33 @@
 /*
- * WT32-ETH01 Relay Controller — 2-relay variant
+ * WT32-ETH01 Relay Controller — direct-GPIO variant (uniform relays)
  *
- * Simplification of the 3-relay design: the mutually exclusive mode pair
- * (R2/R3) collapses into a SINGLE SPDT relay using its COM/NO/NC contacts.
+ * Every relay supports the SAME four actions; you choose how to USE each relay
+ * purely by how you wire it (momentary "power button" vs latched mode-select):
  *
- *   Relay 1 (IO4)  - power pulse: toggle (500ms) / force (5s), momentary
- *   Relay 2 (IO14) - mode select (SPDT):
- *                      de-energized -> COM-NC = "bottom" (DEFAULT, power-on/safe)
- *                      energized    -> COM-NO = "top"
+ *   POST /switch/relay{1..N}/toggle    momentary pulse, 500 ms
+ *   POST /switch/relay{1..N}/force     momentary pulse, default 5 s, override ?ms=
+ *   POST /switch/relay{1..N}/bottom    latch de-energized (COM-NC), persisted to NVS
+ *   POST /switch/relay{1..N}/top       latch energized   (COM-NO), persisted to NVS
+ *   GET  /  |  /status  |  /diag
  *
- * - "bottom" is guaranteed by hardware on power loss (relay falls back to NC).
- * - Mode is persisted to NVS so it's restored on boot (defaults to bottom).
- * - Ethernet preferred (LAN8720), WiFi fallback (WiFi SSID).
- * - OLED 128x64 SSD1306 on IO2/IO15. Basic Auth: USER / PASSWORD
- * - Endpoints:
- *     POST /switch/power/toggle    (R1 500ms)
- *     POST /switch/power/force     (R1 5s)
- *     POST /switch/mode/bottom     (R2 de-energize -> NC)
- *     POST /switch/mode/top        (R2 energize    -> NO)
- *     GET  /  |  /status  |  /diag
+ * Model: each relay has a persistent "latched" resting state (default bottom =
+ * de-energized). bottom/top set that resting state and save it to NVS. toggle/force
+ * DEPART from the resting state for the pulse duration, then RESTORE to it — so a
+ * default-bottom relay momentarily energizes (a button press), while bottom/top let
+ * the same relay act as a latched selector. The two uses share one physical coil, so
+ * a relay is normally driven as one type or the other depending on its wiring.
  *
- * Pin map (broken-out pins only):
- *   IO4   - Relay 1 (power pulse)
- *   IO14  - Relay 2 (mode)
- *   IO2   - OLED SDA
- *   IO15  - OLED SCL
- * IO12 is now FREE - one fewer strapping-pin headache.
+ * force duration override: POST .../force?ms=10000  (or form body  -d "ms=10000").
+ * Valid 1..30000 ms; absent => 5000; out-of-range/non-numeric => 400.
+ *
+ * - "bottom" (de-energized) is the hardware-guaranteed state on power loss; wire your
+ *   safe/default mode to NC. Latched state is restored from NVS on boot.
+ * - Ethernet preferred (LAN8720), WiFi fallback. OLED 128x64 SSD1306 on IO2/IO15.
+ * - Basic Auth on every endpoint.
+ *
+ * Pin map (broken-out GPIOs only — see relayPins[]):
+ *   IO4, IO14 - relays 1..N      IO2 - OLED SDA      IO15 - OLED SCL
+ * WT32-ETH01 has very few free GPIOs; for more relays use the PCF8574 variant.
  */
 
 #include <WiFi.h>
@@ -39,20 +41,23 @@
 #include <esp_mac.h>
 
 // ---------- Config ----------
-#define WIFI_SSID     "UPDATE"
-#define WIFI_PASS     "UPDATE"
+#define WIFI_SSID     /*"UPDATE"     # Update value and uncomment
+#define WIFI_PASS     /*"UPDATE"     # Update value and uncomment
 
-#define AUTH_USER     "UPDATE"
-#define AUTH_PASS     "UPDATE"
+#define AUTH_USER     /*"UPDATE"     # Update value and uncomment
+#define AUTH_PASS     /*"UPDATE"     # Update value and uncomment
 
-#define RELAY_R1_PIN  4    // power pulse
-#define RELAY_R2_PIN  14   // mode select (SPDT)
+#define NUM_RELAYS    2
+// Broken-out GPIOs, one per relay. Add more free pins here to extend (mind the
+// WT32-ETH01's limited/strapping pins). relayPins[i] drives relay (i+1).
+const uint8_t relayPins[NUM_RELAYS] = { 4, 14 };
 
-#define RELAY_ON      HIGH
+#define RELAY_ON      HIGH       // active-high relay module
 #define RELAY_OFF     LOW
 
 #define PULSE_TOGGLE_MS  500
-#define PULSE_FORCE_MS   5000
+#define PULSE_FORCE_MS   5000    // default force duration
+#define FORCE_MS_MAX     30000   // max ?ms= override; larger => 400
 
 #define OLED_SDA      2
 #define OLED_SCL      15
@@ -75,13 +80,13 @@ volatile NetMode netMode = NET_NONE;
 bool ethConnected = false;
 bool ethGotIP = false;
 
-// modeTop = false => "bottom" (de-energized, NC, default)
-// modeTop = true  => "top"    (energized, NO)
-bool modeTop = false;
-
-// R1 pulse busy flag + display label
-SemaphoreHandle_t r1Busy;
-const char* r1Label = "pulse";
+// Per-relay state.
+enum PulseType { P_NONE = 0, P_TOGGLE = 1, P_FORCE = 2 };
+SemaphoreHandle_t relayBusy[NUM_RELAYS];   // binary lock: a pulse is in progress
+bool relayLatched[NUM_RELAYS];             // resting state: true=top(energized), false=bottom
+bool relayLatchSet[NUM_RELAYS];            // has bottom/top been set? (else display "-")
+volatile uint8_t relayPulse[NUM_RELAYS];   // transient pulse: P_NONE / P_TOGGLE / P_FORCE
+bool relayPulseClaim[NUM_RELAYS];          // toggle/force has been called; cleared by /reset (resets on reboot)
 
 unsigned long lastEthCheck = 0;
 
@@ -95,6 +100,15 @@ unsigned long requestCount = 0;
 unsigned long bootTimeMs = 0;
 
 String macSuffix = "";
+
+struct PulseArgs { uint8_t idx; uint32_t ms; uint8_t pulseType; };
+
+// ---------- Relay drive ----------
+// energized == true => "top" (COM-NO); false => "bottom" (COM-NC).
+void relaySet(uint8_t idx, bool energized) {
+  if (idx >= NUM_RELAYS) return;
+  digitalWrite(relayPins[idx], energized ? RELAY_ON : RELAY_OFF);
+}
 
 // ---------- Helpers ----------
 String buildMacSuffix() {
@@ -141,11 +155,37 @@ const char* resetReasonString() {
 const char* netModeString() {
   return netMode == NET_ETH ? "ethernet" : netMode == NET_WIFI ? "wifi" : "none";
 }
-const char* modeString() { return modeTop ? "top" : "bottom"; }
 String currentIP() {
   if (netMode == NET_ETH)  return ETH.localIP().toString();
   if (netMode == NET_WIFI) return WiFi.localIP().toString();
   return "0.0.0.0";
+}
+bool relayIsBusy(uint8_t idx) { return uxSemaphoreGetCount(relayBusy[idx]) == 0; }
+
+// OLED label: an in-flight pulse wins, else the latched mode, else "-" (never set).
+const char* relayDisp(uint8_t idx) {
+  if (relayPulse[idx] == P_TOGGLE) return "tog";
+  if (relayPulse[idx] == P_FORCE)  return "frc";
+  if (!relayLatchSet[idx])         return "-";
+  return relayLatched[idx] ? "top" : "bot";
+}
+// Persistent latched mode for JSON: unset / bottom / top.
+const char* relayLatchStr(uint8_t idx) {
+  if (!relayLatchSet[idx]) return "unset";
+  return relayLatched[idx] ? "top" : "bottom";
+}
+// Transient pulse activity for JSON: idle / toggle / force.
+const char* relayStateStr(uint8_t idx) {
+  if (relayPulse[idx] == P_TOGGLE) return "toggle";
+  if (relayPulse[idx] == P_FORCE)  return "force";
+  return "idle";
+}
+// Mode claim for JSON: which family has locked the relay until /reset.
+// latch and pulse are mutually exclusive (the call that creates the claim 409s if the other is set).
+const char* relayClaimStr(uint8_t idx) {
+  if (relayLatchSet[idx])   return "latch";
+  if (relayPulseClaim[idx]) return "pulse";
+  return "none";
 }
 
 // ---------- Display + Serial Mirror ----------
@@ -154,8 +194,10 @@ void drawStatusScreen() {
   if (netMode == NET_ETH)      { Serial.println("Mode: Ethernet"); Serial.print("IP:   "); Serial.println(ETH.localIP()); }
   else if (netMode == NET_WIFI){ Serial.println("Mode: WiFi");     Serial.print("IP:   "); Serial.println(WiFi.localIP()); }
   else                         { Serial.println("Mode: -");        Serial.println("No connection"); }
-  Serial.print("  R1 (power): "); Serial.println(r1Label);
-  Serial.print("  R2 (mode):  "); Serial.println(modeString());
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) {
+    Serial.print("  R"); Serial.print(i + 1); Serial.print(": ");
+    Serial.println(relayDisp(i));
+  }
   Serial.print("MAC: "); Serial.println(macSuffix);
   Serial.println("================");
 
@@ -171,9 +213,10 @@ void drawStatusScreen() {
   display.drawFastHLine(0, 22, OLED_WIDTH, SSD1306_WHITE);
 
   display.setCursor(0, 28);
-  display.println("Relays:");
-  display.print("  R1 (power): "); display.println(r1Label);
-  display.print("  R2 (mode):  "); display.println(modeString());
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) {
+    display.print("R"); display.print(i + 1); display.print(": ");
+    display.println(relayDisp(i));
+  }
 
   int16_t x1, y1; uint16_t w, h;
   display.getTextBounds(macSuffix, 0, 0, &x1, &y1, &w, &h);
@@ -217,28 +260,36 @@ void drawCurrentScreen() {
   else drawStatusScreen();
 }
 
-// ---------- Persistence ----------
+// ---------- Persistence (per-relay latched state) ----------
 void loadState() {
   prefs.begin("relays", false);
-  if (prefs.isKey("modeTop")) {
-    modeTop = prefs.getBool("modeTop", false);
-  } else {
-    modeTop = false;                  // default: bottom (de-energized)
-    prefs.putBool("modeTop", modeTop);
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) {
+    char key[8];
+    snprintf(key, sizeof(key), "r%u", i);
+    if (prefs.isKey(key)) {               // key present => was set via bottom/top
+      relayLatchSet[i] = true;
+      relayLatched[i]  = prefs.getBool(key, false);
+    } else {                              // never set => display "-", rest de-energized
+      relayLatchSet[i] = false;
+      relayLatched[i]  = false;
+    }
   }
   prefs.end();
-  Serial.print("Loaded mode: "); Serial.println(modeString());
+  Serial.print("Loaded latched states:");
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) { Serial.print(" R"); Serial.print(i + 1); Serial.print("="); Serial.print(relayLatchStr(i)); }
+  Serial.println();
 }
 
-void saveState() {
+void saveLatched(uint8_t idx) {
+  char key[8];
+  snprintf(key, sizeof(key), "r%u", idx);
   prefs.begin("relays", false);
-  prefs.putBool("modeTop", modeTop);
+  prefs.putBool(key, relayLatched[idx]);
   prefs.end();
 }
 
-void applyMode() {
-  // top => energize (COM-NO), bottom => de-energize (COM-NC)
-  digitalWrite(RELAY_R2_PIN, modeTop ? RELAY_ON : RELAY_OFF);
+void applyAllLatched() {
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) relaySet(i, relayLatched[i]);
 }
 
 // ---------- Network ----------
@@ -302,65 +353,185 @@ bool checkAuth(AsyncWebServerRequest *request) {
   return true;
 }
 
-void r1PulseTask(void *param) {
-  uint32_t ms = (uint32_t)(uintptr_t)param;
-  r1Label = (ms >= PULSE_FORCE_MS) ? "force" : "toggle";
+// Parse optional force-duration override from "ms" (form body or query string).
+// Returns true and sets *out when valid (absent => PULSE_FORCE_MS). Returns false
+// when present but non-numeric or outside 1..FORCE_MS_MAX (caller responds 400).
+bool parseForceMs(AsyncWebServerRequest *request, uint32_t *out) {
+  const AsyncWebParameter *p = request->getParam("ms", true);   // POST form body
+  if (!p) p = request->getParam("ms", false);                   // query string
+  if (!p) { *out = PULSE_FORCE_MS; return true; }
+  String v = p->value();
+  if (v.length() == 0 || v.length() > 5) return false;          // >5 digits can't be <= 30000
+  for (size_t i = 0; i < v.length(); i++)
+    if (v[i] < '0' || v[i] > '9') return false;
+  long ms = v.toInt();
+  if (ms < 1 || ms > FORCE_MS_MAX) return false;
+  *out = (uint32_t)ms;
+  return true;
+}
+
+void relayPulseTask(void *param) {
+  PulseArgs *a = (PulseArgs *)param;
+  uint8_t idx = a->idx;
+  uint32_t ms = a->ms;
+  uint8_t pulseType = a->pulseType;
+  free(a);
+
+  relayPulse[idx] = pulseType;                  // OLED/JSON show "tog"/"frc"
   drawCurrentScreen();
 
-  digitalWrite(RELAY_R1_PIN, RELAY_ON);
+  relaySet(idx, !relayLatched[idx]);            // depart from resting state
   vTaskDelay(pdMS_TO_TICKS(ms));
-  digitalWrite(RELAY_R1_PIN, RELAY_OFF);
+  relaySet(idx, relayLatched[idx]);             // restore (re-read honors bottom/top set mid-pulse)
 
-  r1Label = "pulse";
+  relayPulse[idx] = P_NONE;                     // revert to latched label or "-"
   drawCurrentScreen();
 
-  xSemaphoreGive(r1Busy);
+  xSemaphoreGive(relayBusy[idx]);
   vTaskDelete(NULL);
 }
 
-void pulseR1(uint32_t ms, AsyncWebServerRequest *request) {
-  if (xSemaphoreTake(r1Busy, 0) != pdTRUE) {
-    request->send(409, "application/json",
-                  "{\"error\":\"busy\",\"message\":\"R1 pulse already in progress\"}");
+void pulseRelay(uint8_t idx, uint32_t ms, uint8_t pulseType, AsyncWebServerRequest *request) {
+  if (idx >= NUM_RELAYS) {
+    request->send(404, "application/json", "{\"error\":\"no such relay\"}");
     return;
   }
-  BaseType_t ok = xTaskCreate(r1PulseTask, "r1pulse", 2048,
-                              (void *)(uintptr_t)ms, 1, NULL);
+  if (relayLatchSet[idx]) {
+    request->send(409, "application/json",
+      "{\"error\":\"mode_conflict\",\"claim\":\"latch\","
+      "\"message\":\"relay is in latch mode; call /reset first to use toggle/force\"}");
+    return;
+  }
+  // Claim pulse mode immediately so a concurrent bottom/top can't sneak in past the check.
+  relayPulseClaim[idx] = true;
+  if (xSemaphoreTake(relayBusy[idx], 0) != pdTRUE) {
+    request->send(409, "application/json",
+                  "{\"error\":\"busy\",\"message\":\"relay pulse already in progress\"}");
+    return;
+  }
+  PulseArgs *a = (PulseArgs *)malloc(sizeof(PulseArgs));
+  if (!a) {
+    xSemaphoreGive(relayBusy[idx]);
+    request->send(500, "application/json", "{\"error\":\"alloc_failed\"}");
+    return;
+  }
+  a->idx = idx; a->ms = ms; a->pulseType = pulseType;
+
+  char taskName[16];
+  snprintf(taskName, sizeof(taskName), "relay%u", idx + 1);
+
+  BaseType_t ok = xTaskCreate(relayPulseTask, taskName, 2048, a, 1, NULL);
   if (ok != pdPASS) {
-    xSemaphoreGive(r1Busy);
+    free(a);
+    xSemaphoreGive(relayBusy[idx]);
     request->send(500, "application/json", "{\"error\":\"task_create_failed\"}");
     return;
   }
-  String body = "{\"relay\":\"R1\",\"pulse_ms\":" + String(ms) + ",\"status\":\"started\"}";
+  String body = "{\"relay\":" + String(idx + 1)
+              + ",\"pulse_ms\":" + String(ms)
+              + ",\"status\":\"started\"}";
   request->send(202, "application/json", body);
 }
 
-void setMode(bool top, AsyncWebServerRequest *request) {
-  modeTop = top;
-  applyMode();
-  saveState();
+void setLatched(uint8_t idx, bool top, AsyncWebServerRequest *request) {
+  if (idx >= NUM_RELAYS) {
+    request->send(404, "application/json", "{\"error\":\"no such relay\"}");
+    return;
+  }
+  if (relayPulseClaim[idx]) {
+    request->send(409, "application/json",
+      "{\"error\":\"mode_conflict\",\"claim\":\"pulse\","
+      "\"message\":\"relay is in pulse mode; call /reset first to use bottom/top\"}");
+    return;
+  }
+  relayLatched[idx] = top;
+  relayLatchSet[idx] = true;
+  saveLatched(idx);
+  // Apply now only if no pulse is running; otherwise the active pulse restores to
+  // this new resting state when it finishes (relayPulseTask re-reads relayLatched).
+  if (!relayIsBusy(idx)) relaySet(idx, top);
   drawCurrentScreen();
-  String body = String("{\"mode\":\"") + modeString() + "\"}";
+  String body = String("{\"relay\":") + String(idx + 1)
+              + ",\"latched\":\"" + (top ? "top" : "bottom") + "\"}";
   request->send(200, "application/json", body);
 }
 
+// Clear both claims, remove the NVS key, de-energize the relay. Refuses while a pulse runs.
+void resetRelay(uint8_t idx, AsyncWebServerRequest *request) {
+  if (idx >= NUM_RELAYS) {
+    request->send(404, "application/json", "{\"error\":\"no such relay\"}");
+    return;
+  }
+  if (relayIsBusy(idx)) {
+    request->send(409, "application/json",
+      "{\"error\":\"busy\",\"message\":\"relay pulse in progress\"}");
+    return;
+  }
+  if (relayLatchSet[idx]) {
+    char key[8];
+    snprintf(key, sizeof(key), "r%u", idx);
+    prefs.begin("relays", false);
+    prefs.remove(key);
+    prefs.end();
+  }
+  relayLatchSet[idx]   = false;
+  relayLatched[idx]    = false;
+  relayPulseClaim[idx] = false;
+  relaySet(idx, false);                // de-energize
+  drawCurrentScreen();
+  String body = String("{\"relay\":") + String(idx + 1) + ",\"status\":\"reset\"}";
+  request->send(200, "application/json", body);
+}
+
+String relaysJson() {
+  String s = "[";
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) {
+    s += "{\"relay\":" + String(i + 1)
+       + ",\"claim\":\"" + relayClaimStr(i)
+       + "\",\"latched\":\"" + relayLatchStr(i)
+       + "\",\"state\":\"" + relayStateStr(i)
+       + "\",\"busy\":" + String(relayIsBusy(i) ? "true" : "false") + "}";
+    if (i < NUM_RELAYS - 1) s += ",";
+  }
+  s += "]";
+  return s;
+}
+
 void setupRoutes() {
-  server.on("/switch/power/toggle", HTTP_POST, [](AsyncWebServerRequest *request){
-    if (!checkAuth(request)) return;
-    pulseR1(PULSE_TOGGLE_MS, request);
-  });
-  server.on("/switch/power/force", HTTP_POST, [](AsyncWebServerRequest *request){
-    if (!checkAuth(request)) return;
-    pulseR1(PULSE_FORCE_MS, request);
-  });
-  server.on("/switch/mode/bottom", HTTP_POST, [](AsyncWebServerRequest *request){
-    if (!checkAuth(request)) return;
-    setMode(false, request);   // de-energize -> NC
-  });
-  server.on("/switch/mode/top", HTTP_POST, [](AsyncWebServerRequest *request){
-    if (!checkAuth(request)) return;
-    setMode(true, request);    // energize -> NO
-  });
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) {
+    String base = "/switch/relay" + String(i + 1);
+    server.on((base + "/toggle").c_str(), HTTP_POST,
+      [i](AsyncWebServerRequest *request){
+        if (!checkAuth(request)) return;
+        pulseRelay(i, PULSE_TOGGLE_MS, P_TOGGLE, request);
+      });
+    server.on((base + "/force").c_str(), HTTP_POST,
+      [i](AsyncWebServerRequest *request){
+        if (!checkAuth(request)) return;
+        uint32_t ms;
+        if (!parseForceMs(request, &ms)) {
+          request->send(400, "application/json",
+            "{\"error\":\"ms_out_of_range\",\"message\":\"ms must be an integer 1..30000\"}");
+          return;
+        }
+        pulseRelay(i, ms, P_FORCE, request);
+      });
+    server.on((base + "/bottom").c_str(), HTTP_POST,
+      [i](AsyncWebServerRequest *request){
+        if (!checkAuth(request)) return;
+        setLatched(i, false, request);   // de-energize -> COM-NC
+      });
+    server.on((base + "/top").c_str(), HTTP_POST,
+      [i](AsyncWebServerRequest *request){
+        if (!checkAuth(request)) return;
+        setLatched(i, true, request);    // energize -> COM-NO
+      });
+    server.on((base + "/reset").c_str(), HTTP_POST,
+      [i](AsyncWebServerRequest *request){
+        if (!checkAuth(request)) return;
+        resetRelay(i, request);          // clear claims, de-energize, OLED "-"
+      });
+  }
 
   auto statusHandler = [](AsyncWebServerRequest *request){
     if (!checkAuth(request)) return;
@@ -368,7 +539,7 @@ void setupRoutes() {
     body += "\"hostname\":\"" + macHostname() + "\",";
     body += "\"net\":\""; body += netModeString(); body += "\",";
     body += "\"ip\":\""; body += currentIP(); body += "\",";
-    body += "\"mode\":\""; body += modeString(); body += "\"";
+    body += "\"relays\":" + relaysJson();
     body += "}";
     request->send(200, "application/json", body);
   };
@@ -391,8 +562,7 @@ void setupRoutes() {
     }
     body += "\"reset_reason\":\""; body += resetReasonString(); body += "\",";
     body += "\"request_count\":" + String(requestCount) + ",";
-    body += "\"R1_busy\":" + String(uxSemaphoreGetCount(r1Busy) == 0 ? "true" : "false") + ",";
-    body += "\"mode\":\""; body += modeString(); body += "\",";
+    body += "\"relays\":" + relaysJson() + ",";
     body += "\"sdk\":\"" + String(ESP.getSdkVersion()) + "\"";
     body += "}";
     request->send(200, "application/json", body);
@@ -412,17 +582,18 @@ void setup() {
   delay(500);
   bootTimeMs = millis();
   Serial.println();
-  Serial.println("=== WT32-ETH01 2-Relay Controller boot ===");
+  Serial.println("=== WT32-ETH01 Relay Controller (direct GPIO) boot ===");
   Serial.print("Reset reason: "); Serial.println(resetReasonString());
 
-  // Relays OFF before configuring as outputs
-  digitalWrite(RELAY_R1_PIN, RELAY_OFF);
-  digitalWrite(RELAY_R2_PIN, RELAY_OFF);
-  pinMode(RELAY_R1_PIN, OUTPUT);
-  pinMode(RELAY_R2_PIN, OUTPUT);
-
-  r1Busy = xSemaphoreCreateBinary();
-  xSemaphoreGive(r1Busy);
+  // Drive all relays OFF before/while configuring as outputs (avoids boot glitch).
+  for (uint8_t i = 0; i < NUM_RELAYS; i++) {
+    digitalWrite(relayPins[i], RELAY_OFF);
+    pinMode(relayPins[i], OUTPUT);
+    relayPulse[i] = P_NONE;
+    relayPulseClaim[i] = false;
+    relayBusy[i] = xSemaphoreCreateBinary();
+    xSemaphoreGive(relayBusy[i]);
+  }
 
   macSuffix = buildMacSuffix();
   Serial.print("Hostname: "); Serial.println(macHostname());
@@ -442,7 +613,7 @@ void setup() {
   }
 
   loadState();
-  applyMode();
+  applyAllLatched();
 
   WiFi.onEvent(onEvent);
   Serial.println("[ETH] Starting...");

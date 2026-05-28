@@ -1,10 +1,12 @@
 # WT32-ETH01 — 8-Relay Controller (PCF8574)
 
 A relay controller hosting an authenticated HTTP API, driving up to 8 relays through
-a PCF8574 I²C GPIO expander. Each relay behaves as a momentary "power button" with a
-short (toggle) and long (force) press. The expander shares the I²C bus with the OLED,
-so **no extra ESP32 GPIOs** are consumed beyond the two I²C pins. Ethernet is preferred,
-with WiFi fallback. A 128×64 OLED shows live status.
+a PCF8574 I²C GPIO expander. **Every relay supports the same four actions** — `toggle`
+(500 ms pulse), `force` (default 5 s pulse, override with `?ms=`), `bottom` (latch OFF)
+and `top` (latch ON) — so each relay can be wired as a momentary "power button" *or* a
+latched on/off selector. Latched state is saved to NVS and restored on boot. The expander
+shares the I²C bus with the OLED, so **no extra ESP32 GPIOs** are consumed beyond the two
+I²C pins. Ethernet is preferred, with WiFi fallback. A 128×64 OLED shows live status.
 
 ---
 
@@ -109,7 +111,8 @@ serial monitoring).
 > **All grounds must be common:** board GND ↔ supply GND ↔ PCF8574 GND ↔ relay GND.
 
 > On power-up the firmware drives all PCF pins HIGH (`0xFF`), so with an active-low
-> module **all relays start OFF**. No spurious clicks at boot.
+> module **all relays start OFF**, then any relay latched `top` in NVS is re-energized.
+> With the default (all `bottom`) there are no spurious clicks at boot.
 
 ---
 
@@ -120,16 +123,37 @@ Base URL: `http://<device-ip>/` or `http://espoc-xx-xx-xx.local/`
 
 All endpoints require **HTTP Basic Auth**: user `AUTH_USER`, password `AUTH_PASS`.
 
+`N` = relay number, **1–8**.
+
 | Method | Endpoint | Action |
 |--------|----------|--------|
-| GET | `/` or `/status` | Network mode, IP, PCF status, all 8 relay states |
+| GET | `/` or `/status` | Network mode, IP, PCF status, per-relay `claim`/`latched`/`state`/`busy` |
 | GET | `/diag` | Uptime, heap, RSSI, reset reason, request count, PCF address |
-| POST | `/switch/relay{N}/toggle` | Relay N pulse 500 ms (N = 1–8) |
-| POST | `/switch/relay{N}/force` | Relay N pulse 5 s (N = 1–8) |
+| POST | `/switch/relay{N}/toggle` | Pulse 500 ms |
+| POST | `/switch/relay{N}/force` | Pulse, default 5 s; override with `?ms=` (1–30000) |
+| POST | `/switch/relay{N}/bottom` | Latch OFF / de-energize (saved to NVS) |
+| POST | `/switch/relay{N}/top` | Latch ON / energize (saved to NVS) |
+| POST | `/switch/relay{N}/reset` | Clear claim, remove NVS key, de-energize, OLED `-` |
 
 Each relay has an **independent busy lock**, so multiple relays can pulse at the same
-time. Pulse endpoints return immediately (`202 Accepted`); a second request to a relay
-already pulsing returns `409 Conflict`.
+time. Pulse endpoints (`toggle`/`force`) return immediately (`202 Accepted`); a second
+pulse on a relay already pulsing returns `409 {"error":"busy"}`. `bottom`/`top` and `reset`
+return `200`.
+
+`toggle`/`force` depart from the relay's latched resting state and return to it — so a
+default-`bottom` relay momentarily energizes (a button press), while `bottom`/`top` make
+the same relay a latched selector.
+
+**Mode lockout (claim).** The first family of actions called on a relay claims it — `latch`
+(persistent, saved in NVS) for `bottom`/`top`, or `pulse` (in-memory, cleared on reboot) for
+`toggle`/`force`. Calling the *other* family on a claimed relay returns
+`409 {"error":"mode_conflict","claim":"latch|pulse",...}` — call `/reset` first to free the
+relay. Same-family calls are always allowed. `/reset` itself returns `409 {"error":"busy"}` if
+a pulse is currently in flight; wait for it to finish, then retry.
+
+**force duration override:** pass `ms` as a query param or urlencoded form body —
+`?ms=10000` or `-d "ms=10000"`. Absent → 5000 ms. A value outside **1–30000** or
+non-numeric returns `400 {"error":"ms_out_of_range"}`. `toggle` is always 500 ms.
 
 ---
 
@@ -146,11 +170,21 @@ curl -u "$AUTH" http://$HOST/status
 # Short pulse relay 1 (500 ms)
 curl -u "$AUTH" -X POST http://$HOST/switch/relay1/toggle
 
-# Force / long pulse relay 1 (5 s) — returns immediately, relay continues
+# Force / long pulse relay 1 (default 5 s) — returns immediately, relay continues
 curl -u "$AUTH" -X POST http://$HOST/switch/relay1/force
 
+# Force with custom duration (10 s) — query param or form body
+curl -u "$AUTH" -X POST "http://$HOST/switch/relay1/force?ms=10000"
+curl -u "$AUTH" -X POST -d "ms=10000" http://$HOST/switch/relay1/force
+
+# Latch a relay ON / OFF (persisted)
+curl -u "$AUTH" -X POST http://$HOST/switch/relay3/top
+curl -u "$AUTH" -X POST http://$HOST/switch/relay3/bottom
+
+# Free a relay so the other family of actions is allowed again
+curl -u "$AUTH" -X POST http://$HOST/switch/relay3/reset
+
 # Any relay 1–8
-curl -u "$AUTH" -X POST http://$HOST/switch/relay5/toggle
 curl -u "$AUTH" -X POST http://$HOST/switch/relay8/force
 
 # Diagnostics (pipe through jq for readability)
@@ -167,18 +201,56 @@ curl -u "$AUTH" http://$HOST/diag | jq
   "ip": "192.168.1.11",
   "pcf_ok": true,
   "relays": [
-    { "relay": 1, "state": "idle", "busy": false },
-    { "relay": 2, "state": "idle", "busy": false }
+    { "relay": 1, "claim": "pulse", "latched": "unset", "state": "idle", "busy": false },
+    { "relay": 2, "claim": "latch", "latched": "top",   "state": "idle", "busy": false }
     // … through relay 8
   ]
 }
+// claim:   "none" | "latch" | "pulse"   — which family has locked the relay; clear with /reset
+// latched: "unset" | "bottom" | "top"   — persistent (top/bottom only), survives reboot
+// state:   "idle" | "toggle" | "force"  — transient, only while a pulse runs
 
-// POST /switch/relay1/toggle
-{ "relay": 1, "pulse_ms": 500, "status": "started" }
+// POST /switch/relay1/force?ms=10000
+{ "relay": 1, "pulse_ms": 10000, "status": "started" }
 
-// POST /switch/relay1/toggle while already pulsing
+// POST /switch/relay1/toggle while that relay is already pulsing
 { "error": "busy", "message": "relay pulse already in progress" }
+
+// POST /switch/relay1/force?ms=99999  (out of range)
+{ "error": "ms_out_of_range", "message": "ms must be an integer 1..30000" }
+
+// POST /switch/relay3/top
+{ "relay": 3, "latched": "top" }
+
+// POST /switch/relay1/top on a pulse-claimed relay (call /reset first)
+{ "error": "mode_conflict", "claim": "pulse",
+  "message": "relay is in pulse mode; call /reset first to use bottom/top" }
+
+// POST /switch/relay2/toggle on a latch-claimed relay
+{ "error": "mode_conflict", "claim": "latch",
+  "message": "relay is in latch mode; call /reset first to use toggle/force" }
+
+// POST /switch/relay3/reset
+{ "relay": 3, "status": "reset" }
 ```
+
+---
+
+## OLED labels
+
+The status screen shows the 8 relays in a 2-column grid, one label each, matching `/status`:
+
+| Label | Meaning |
+|-------|---------|
+| `-` | unset — `bottom`/`top` never called (rests OFF) |
+| `bot` / `top` | latched OFF / ON (persists across reboot) |
+| `tog` / `frc` | a `toggle` / `force` pulse is in progress |
+
+`tog`/`frc` show only during a pulse, then the label reverts to `-` or the latched
+`bot`/`top`. Relays latched via `bottom`/`top` restore their `bot`/`top` label on reboot.
+A pulse-claimed relay (lockout from `toggle`/`force`) still shows `-` between pulses — the
+claim is invisible on the OLED but visible as `"claim":"pulse"` in `/status`. Call `/reset`
+to fully clear a relay (label → `-`, claim → `none`, NVS key removed).
 
 ---
 
