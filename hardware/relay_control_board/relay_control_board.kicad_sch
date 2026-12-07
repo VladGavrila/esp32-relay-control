@@ -4170,7 +4170,7 @@
 		(at 149.86 149.86 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "2c34eb44-10e5-4c45-8b90-93d5bea01392")
@@ -4207,6 +4207,16 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "f5dc63e4-6df6-461f-be8a-cfffbd7ce874")
+		(property "LCSC" "C695629"
+			(at 69.85 125.73 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Screw terminal, 3.5mm pitch, horizontal wire entry. Footprint: Phoenix PT 1,5/x-3,5-H; LCSC part is the pin-compatible DIBO DB301V-3.5 equivalent."
+			(at 69.85 125.73 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J1"
 			(at 69.85 125.73 90)
 			(effects (font (size 1.27 1.27)))
@@ -4240,6 +4250,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "f7c6d107-2048-498e-91b7-cccb233b86c9")
+		(property "LCSC" "C2474"
+			(at 90.17 125.73 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D1"
 			(at 90.17 125.73 0)
 			(effects (font (size 1.27 1.27)))
@@ -4273,6 +4288,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "c7e2178a-668f-4dad-bc0d-42079372ab1a")
+		(property "LCSC" "C43805"
+			(at 105.41 130.81 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "C1"
 			(at 105.41 130.81 0)
 			(effects (font (size 1.27 1.27)))
@@ -4306,6 +4326,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "ce80d680-1a9d-4b3c-90c1-9f8fe8a47fa0")
+		(property "LCSC" "C2167231"
+			(at 115.57 130.81 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "C2"
 			(at 115.57 130.81 0)
 			(effects (font (size 1.27 1.27)))
@@ -4377,6 +4402,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "e37f4471-7227-4725-9bd6-63e8673c581e")
+		(property "LCSC" "C57204"
+			(at 199.39 135.89 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R1"
 			(at 199.39 135.89 0)
 			(effects (font (size 1.27 1.27)))
@@ -4410,6 +4440,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "de5838b4-a873-48b4-a1a8-1f1b3c54c1c4")
+		(property "LCSC" "C57204"
+			(at 208.28 135.89 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R2"
 			(at 208.28 135.89 0)
 			(effects (font (size 1.27 1.27)))
@@ -4443,6 +4478,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "071164b2-2f91-4265-a232-9af280f4738f")
+		(property "LCSC" "C57439"
+			(at 190.5 171.45 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R3"
 			(at 190.5 171.45 0)
 			(effects (font (size 1.27 1.27)))
@@ -4476,6 +4516,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "611c2f6a-f7f8-48f5-9c77-b502a6ebbf0d")
+		(property "LCSC" "C9114"
+			(at 204.47 171.45 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "Q1"
 			(at 204.47 171.45 0)
 			(effects (font (size 1.27 1.27)))
@@ -4509,6 +4554,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "2505689b-cc70-4ae3-a20a-46bae34777c7")
+		(property "LCSC" "C402212"
+			(at 219.71 166.37 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D2"
 			(at 219.71 166.37 90)
 			(effects (font (size 1.27 1.27)))
@@ -4542,6 +4592,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "711da6b3-9cf1-438d-8cce-e9deb7b93305")
+		(property "LCSC" "C28695"
+			(at 229.87 171.45 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "K1"
 			(at 229.87 171.45 0)
 			(effects (font (size 1.27 1.27)))
@@ -4575,6 +4630,16 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "52e8d524-a0f3-4b0f-bb68-f593d5d9b5bd")
+		(property "LCSC" "C695629"
+			(at 250.19 171.45 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Screw terminal, 3.5mm pitch, horizontal wire entry. Footprint: Phoenix PT 1,5/x-3,5-H; LCSC part is the pin-compatible DIBO DB301V-3.5 equivalent."
+			(at 250.19 171.45 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J3"
 			(at 250.19 171.45 90)
 			(effects (font (size 1.27 1.27)))
@@ -4608,6 +4673,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "103c50ac-dd22-4443-9960-5aa01f96c26d")
+		(property "LCSC" "C57439"
+			(at 190.5 195.58 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R4"
 			(at 190.5 195.58 0)
 			(effects (font (size 1.27 1.27)))
@@ -4641,6 +4711,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "77b23055-8ffe-4f76-b060-545d3c1b44e7")
+		(property "LCSC" "C9114"
+			(at 204.47 195.58 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "Q2"
 			(at 204.47 195.58 0)
 			(effects (font (size 1.27 1.27)))
@@ -4674,6 +4749,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "c5fd8eb3-9991-4453-83f1-5dc5f5f4dd81")
+		(property "LCSC" "C402212"
+			(at 219.71 191.77 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D3"
 			(at 219.71 191.77 90)
 			(effects (font (size 1.27 1.27)))
@@ -4707,6 +4787,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "3f3f9fcb-e8df-483a-9210-8bee836d2749")
+		(property "LCSC" "C28695"
+			(at 229.87 195.58 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "K2"
 			(at 229.87 195.58 0)
 			(effects (font (size 1.27 1.27)))
@@ -4740,6 +4825,16 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "ec2a8774-d936-4787-a444-1d5e6ef560f5")
+		(property "LCSC" "C695630"
+			(at 250.19 195.58 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Description" "Screw terminal, 3.5mm pitch, horizontal wire entry. Footprint: Phoenix PT 1,5/x-3,5-H; LCSC part is the pin-compatible DIBO DB301V-3.5 equivalent."
+			(at 250.19 195.58 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J4"
 			(at 250.19 195.58 90)
 			(effects (font (size 1.27 1.27)))
@@ -15838,6 +15933,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "02beacdc-d9cd-4cd9-82fd-cbf2deb42f6e")
+		(property "LCSC" "C221663"
+			(at 106.68 163.83 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "SW1"
 			(at 106.68 163.83 0)
 			(effects (font (size 1.27 1.27)))
@@ -16027,6 +16127,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "e5e97fda-c7ab-414d-9bce-cfe7647d77a2")
+		(property "LCSC" "C221663"
+			(at 106.68 181.61 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "SW1"
 			(at 106.68 181.61 0)
 			(effects (font (size 1.27 1.27)))
@@ -16216,6 +16321,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "97aad9ee-8c7e-474e-a5a9-b6902f9b61ad")
+		(property "LCSC" "C5116483"
+			(at 73.66 163.83 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J5"
 			(at 73.66 163.83 0)
 			(effects (font (size 1.27 1.27)))
@@ -20691,6 +20801,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "1bd5b00a-6a81-466d-b265-a85742217de9")
+		(property "LCSC" "C4410"
+			(at 279.4 143.51 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R7"
 			(at 279.4 143.51 0)
 			(effects (font (size 1.27 1.27)))
@@ -20884,6 +20999,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "c1b0e6ce-8fd5-4845-9a0f-890670cd9838")
+		(property "LCSC" "C965825"
+			(at 279.4 156.21 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D4"
 			(at 279.4 156.21 90)
 			(effects (font (size 1.27 1.27)))
@@ -21077,6 +21197,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "557dc4c9-c2c9-434a-9da8-6dd11fb31a4d")
+		(property "LCSC" "C4410"
+			(at 289.56 143.51 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R8"
 			(at 289.56 143.51 0)
 			(effects (font (size 1.27 1.27)))
@@ -21270,6 +21395,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "835dbca9-4c20-4b2e-accb-827578280021")
+		(property "LCSC" "C965825"
+			(at 289.56 156.21 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D5"
 			(at 289.56 156.21 90)
 			(effects (font (size 1.27 1.27)))
@@ -21463,6 +21593,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "cb19961b-b98c-4e04-9935-60a6484cf406")
+		(property "LCSC" "C17900"
+			(at 299.72 156.21 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R5"
 			(at 299.72 156.21 0)
 			(effects (font (size 1.27 1.27)))
@@ -21656,6 +21791,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "917b6567-34f9-41ec-b2c1-016bed2823de")
+		(property "LCSC" "C17900"
+			(at 309.88 156.21 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R6"
 			(at 309.88 156.21 0)
 			(effects (font (size 1.27 1.27)))
@@ -21849,6 +21989,11 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "99dd56ca-5ab1-4b25-90d1-06585827df4a")
+		(property "LCSC" "C393938"
+			(at 279.4 196.85 0)
+			(hide yes)
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "SW2"
 			(at 279.4 196.85 0)
 			(effects (font (size 1.27 1.27)))

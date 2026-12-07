@@ -93,6 +93,13 @@
 		(at 140.5 87)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
+		(property "LCSC" "C9114"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c3d49ea9-c915-4624-bcaa-5dabca70ba7d")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "Q1"
 			(at 6.5 0 0)
 			(layer "F.SilkS")
@@ -321,6 +328,13 @@
 		(at 139 61.7)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
+		(property "LCSC" "C57204"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4404464b-83dd-4994-b205-1fbeef42abdf")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R2"
 			(at -4 0 0)
 			(layer "F.SilkS")
@@ -512,6 +526,13 @@
 		(at 149 103.5)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
+		(property "LCSC" "C4410"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "aea46dfa-0c49-407c-9aac-f9df7b2e96ec")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R7"
 			(at 0 1.9 0)
 			(layer "F.SilkS")
@@ -704,7 +725,7 @@
 			)
 		)
 		(path "/2c34eb44-10e5-4c45-8b90-93d5bea01392")
-		(attr through_hole)
+		(attr through_hole exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -12.75 -25.74)
@@ -1175,6 +1196,13 @@
 		(at 109.5 119.5)
 		(descr "Terminal Block Phoenix PT-1,5-2-3.5-H, 2 pins, pitch 3.5mm, size 7x7.6mm, drill diameter 1.2mm, pad diameter 2.4mm, ")
 		(tags "THT Terminal Block Phoenix PT-1,5-2-3.5-H pitch 3.5mm size 7x7.6mm drill 1.2mm pad 2.4mm")
+		(property "LCSC" "C695629"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bc29c2cc-2e8e-434d-a820-b64c6623f76b")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J1"
 			(at 7.4 0 90)
 			(layer "F.SilkS")
@@ -1208,7 +1236,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Screw terminal, 3.5mm pitch, horizontal wire entry. Footprint: Phoenix PT 1,5/x-3,5-H; LCSC part is the pin-compatible DIBO DB301V-3.5 equivalent."
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -2014,6 +2042,13 @@
 		(at 149 100 180)
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)")
 		(tags "LED handsolder")
+		(property "LCSC" "C965825"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5ce6a32f-f635-4079-9ec7-7359b0bebe28")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D4"
 			(at 0 1.8 0)
 			(layer "F.SilkS")
@@ -2210,6 +2245,13 @@
 		(at 118.5 105)
 		(descr "C, Disc series, Radial, pin pitch=5.00mm, diameter*width=5*2.5mm^2, Capacitor, http://cdn-reichelt.de/documents/datenblatt/B300/DS_KERKO_TC.pdf")
 		(tags "C Disc series Radial pin pitch 5.00mm diameter 5mm width 2.5mm Capacitor")
+		(property "LCSC" "C2167231"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "90ef259c-f7a0-44eb-b68c-3f509a30d5ac")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "C2"
 			(at 2.5 3 0)
 			(layer "F.SilkS")
@@ -2410,6 +2452,13 @@
 		(at 136.5 101.5)
 		(descr "Generic 6mm SW tactile push button")
 		(tags "tact sw push 6mm")
+		(property "LCSC" "C393938"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5549b5ad-e119-49f9-ae09-cfadb0b9d47b")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "SW2"
 			(at 3.25 -2.2 0)
 			(layer "F.SilkS")
@@ -2855,6 +2904,13 @@
 		(at 151.5 81)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
+		(property "LCSC" "C402212"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c9f70350-dd19-4d53-ba3b-dc076e3ff0f0")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D3"
 			(at 9.9 0 0)
 			(layer "F.SilkS")
@@ -3131,6 +3187,13 @@
 		(at 152 66)
 		(descr "Relay Omron G5V-1, see http://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf")
 		(tags "Relay Omron G5V-1")
+		(property "LCSC" "C28695"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4c4ff597-f683-44b0-a64d-1e2b5ad6ef87")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "K2"
 			(at 2.5 7 90)
 			(layer "F.SilkS")
@@ -3521,6 +3584,13 @@
 		(at 152.5 87)
 		(descr "TO-92 leads in-line, narrow, oval pads, drill 0.75mm (see NXP sot054_po.pdf)")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
+		(property "LCSC" "C9114"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "aa9d17d5-afe2-4ef2-8b61-6ca903e7f0df")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "Q2"
 			(at 6.5 0 0)
 			(layer "F.SilkS")
@@ -3749,6 +3819,13 @@
 		(at 109.5 98)
 		(descr "Diode, DO-41_SOD81 series, Axial, Horizontal, pin pitch=10.16mm, length*diameter=5.2*2.7mm^2, https://www.diodes.com/assets/Package-Files/DO-41-Plastic.pdf")
 		(tags "Diode DO-41_SOD81 series Axial Horizontal pin pitch 10.16mm  length 5.2mm diameter 2.7mm")
+		(property "LCSC" "C2474"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5dabd91a-cfc4-474b-97e0-d6aa45960ea2")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D1"
 			(at 5 2.6 0)
 			(layer "F.SilkS")
@@ -4025,6 +4102,13 @@
 		(at 139 58.4)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
+		(property "LCSC" "C57204"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e6c744c3-ba91-4917-a52d-1f975576ab77")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R1"
 			(at -4 0 0)
 			(layer "F.SilkS")
@@ -4323,6 +4407,13 @@
 		(at 148.4 119.5)
 		(descr "Terminal Block Phoenix PT-1,5-3-3.5-H, 3 pins, pitch 3.5mm, size 10.5x7.6mm, drill diameter 1.2mm, pad diameter 2.4mm, ")
 		(tags "THT Terminal Block Phoenix PT-1,5-3-3.5-H pitch 3.5mm size 10.5x7.6mm drill 1.2mm pad 2.4mm")
+		(property "LCSC" "C695630"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cb2ac23b-dd4e-44a6-8ca8-384f3c086e1e")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J4"
 			(at 3.5 -6.3 0)
 			(layer "F.SilkS")
@@ -4356,7 +4447,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Screw terminal, 3.5mm pitch, horizontal wire entry. Footprint: Phoenix PT 1,5/x-3,5-H; LCSC part is the pin-compatible DIBO DB301V-3.5 equivalent."
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -4696,6 +4787,13 @@
 		(at 138.5 95)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
+		(property "LCSC" "C57439"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "626e94e8-3948-471b-857c-a8265acf8704")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R3"
 			(at 5.8 2.6 0)
 			(layer "F.SilkS")
@@ -4887,6 +4985,13 @@
 		(at 157.5 103.5)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
+		(property "LCSC" "C4410"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4dabe33b-4361-4439-b443-7035f818f431")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R8"
 			(at 0 1.9 0)
 			(layer "F.SilkS")
@@ -5034,6 +5139,13 @@
 		(at 122 117.5)
 		(descr "C&K sub miniature slide switch, JS series, DPDT, right angle, http://www.ckswitches.com/media/1422/js.pdf")
 		(tags "switch DPDT")
+		(property "LCSC" "C221663"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d0b2de5c-88dc-415b-998c-c9dbae4a39a4")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "SW1"
 			(at 2.5 5.5 0)
 			(layer "F.SilkS")
@@ -5332,6 +5444,13 @@
 		(at 135 83)
 		(descr "Through hole straight pin header, 1x04, 2.54mm pitch, single row")
 		(tags "Through hole pin header THT 1x04 2.54mm single row")
+		(property "LCSC" "C5116483"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c414953f-1fb2-49b2-83a1-332721f0ccaf")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J5"
 			(at 0 -3 0)
 			(layer "F.SilkS")
@@ -5578,6 +5697,13 @@
 		(at 140 66)
 		(descr "Relay Omron G5V-1, see http://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf")
 		(tags "Relay Omron G5V-1")
+		(property "LCSC" "C28695"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6093286f-7fb8-4b76-a2f9-691a3e0ead1d")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "K1"
 			(at 2.5 7 90)
 			(layer "F.SilkS")
@@ -5968,6 +6094,13 @@
 		(at 139 119.5)
 		(descr "Terminal Block Phoenix PT-1,5-2-3.5-H, 2 pins, pitch 3.5mm, size 7x7.6mm, drill diameter 1.2mm, pad diameter 2.4mm, ")
 		(tags "THT Terminal Block Phoenix PT-1,5-2-3.5-H pitch 3.5mm size 7x7.6mm drill 1.2mm pad 2.4mm")
+		(property "LCSC" "C695629"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "324102a3-f2f0-4780-ac1f-c57ab6f9cd72")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "J3"
 			(at 1.75 -6.3 0)
 			(layer "F.SilkS")
@@ -6001,7 +6134,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Screw terminal, 3.5mm pitch, horizontal wire entry. Footprint: Phoenix PT 1,5/x-3,5-H; LCSC part is the pin-compatible DIBO DB301V-3.5 equivalent."
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6301,6 +6434,13 @@
 		(at 154 91.3)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
+		(property "LCSC" "C17900"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5eff4f36-be94-4089-8fb4-3474e9d0f8c8")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R6"
 			(at -4.6 0 0)
 			(layer "F.SilkS")
@@ -6448,6 +6588,13 @@
 		(at 139.5 81)
 		(descr "Diode, DO-35_SOD27 series, Axial, Horizontal, pin pitch=7.62mm, length*diameter=4*2mm^2, http://www.diodes.com/_files/packages/DO-35.pdf")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
+		(property "LCSC" "C402212"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "17a1d011-307c-4e10-8057-9ceed9ac6899")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D2"
 			(at 9.9 0 0)
 			(layer "F.SilkS")
@@ -6724,6 +6871,13 @@
 		(at 151 95)
 		(descr "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
+		(property "LCSC" "C57439"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3c169147-dd2a-4a94-8230-36974c460f08")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R4"
 			(at 5.8 2.6 0)
 			(layer "F.SilkS")
@@ -6915,6 +7069,13 @@
 		(at 142 91.3)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
+		(property "LCSC" "C17900"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7ff6f086-3f76-4570-b42a-99d8307d5eb9")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "R5"
 			(at 3.6 0 90)
 			(layer "F.SilkS")
@@ -7062,6 +7223,13 @@
 		(at 110.5 105)
 		(descr "CP, Radial series, Radial, pin pitch=2.50mm, diameter=6.3mm, height=7mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 2.50mm diameter 6.3mm height 7mm Electrolytic Capacitor")
+		(property "LCSC" "C43805"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "89562a95-e12c-4075-b439-3c3e4a67468c")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "C1"
 			(at -4.9 0 90)
 			(layer "F.SilkS")
@@ -8594,6 +8762,13 @@
 		(at 157.5 100 180)
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)")
 		(tags "LED handsolder")
+		(property "LCSC" "C965825"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b94a0a6a-02a5-45a1-a198-29d74b617c64")
+			(effects (font (size 1.27 1.27)))
+		)
 		(property "Reference" "D5"
 			(at -4.4 0 90)
 			(layer "F.SilkS")
