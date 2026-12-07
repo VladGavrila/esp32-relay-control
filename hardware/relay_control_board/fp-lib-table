@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "relay_control_board")(type "KiCad")(uri "${KIPRJMOD}/footprints")(options "")(descr "Custom footprints for this board"))
+)

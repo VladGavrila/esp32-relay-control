@@ -1,0 +1,18 @@
+# KiCad local state
+*.lck
+*.kicad_prl
+.history/
+*-backups/
+fp-info-cache
+# tool caches / generated reports that go stale
+.kicad-mcp/
+relay_control_board/output/courtyard.json
+relay_control_board/output/dfm_profile_check.json
+relay_control_board/output/drc_report.json
+relay_control_board/output/erc_report.json
+relay_control_board/output/pcb_quality_gate.json
+relay_control_board/output/schematic_quality_gate.json
+relay_control_board/output/pcb_sync.net
+relay_control_board/output/schematic-renders/
+# macOS
+.DS_Store
