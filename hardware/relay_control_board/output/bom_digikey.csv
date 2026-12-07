@@ -1,0 +1,19 @@
+Quantity,Manufacturer,Manufacturer Part Number,Customer Reference,Description,Notes
+2,Omron,G5V-1-DC5,"K1,K2","Relay SPDT 5V coil, 1A",Verified on DigiKey
+2,onsemi,2N7000,"Q1,Q2",N-MOSFET 60V 200mA TO-92,Pinout S-G-D matches footprint
+1,Vishay,1N5819-E3/54,D1,Schottky 40V 1A DO-41,
+2,onsemi,1N4148,"D2,D3",Switching diode 100V DO-35,
+2,Lite-On,LTST-C150KGKT,"D4,D5",LED green 1206,~3 mA with 1k
+2,Yageo,MFR-25FBF52-4K7,"R1,R2",4.7k 1% 1/4W axial,
+2,Yageo,MFR-25FBF52-220R,"R3,R4",220R 1% 1/4W axial,
+2,Yageo,RC1206FR-07100KL,"R5,R6",100k 1% 1206,
+2,Yageo,RC1206FR-071KL,"R7,R8",1k 1% 1206,
+1,Rubycon,35YXJ100M6.3X11,C1,"100uF 35V radial 6.3x11mm, 2.5mm pitch",DigiKey-listed upgrade for obsolete 16YXF100MEFC6.3X11
+1,Vishay,K104K15X7RF5TH5,C2,"100nF 50V X7R radial, 5mm pitch",
+2,Phoenix Contact,1984617,"J1,J3","Screw terminal PT 1,5/2-3,5-H, 2-pos 3.5mm",Exact footprint part
+1,Phoenix Contact,1984620,J4,"Screw terminal PT 1,5/3-3,5-H, 3-pos 3.5mm",Exact footprint part
+1,Sullins,PRPC004SAAN-RC,J5,"Male header 1x4 2.54mm straight",
+1,Samtec,ESQ-104-34-G-S,J2,"Elevated socket 1x4 2.54mm, 16.13mm insulator (OLED)",Closest stocked height to 15mm
+2,Samtec,ESQ-113-34-G-S,"XU1,XU2","Elevated socket 1x13 2.54mm, 16.13mm insulator (ESP)",Closest stocked height to 15mm
+1,C&K,JS202011CQN,SW1,Slide switch DPDT THT (PROG/RUN),Verified on DigiKey
+1,Omron,B3F-1000,SW2,Tactile switch 6x6mm THT,Verified on DigiKey (SW400-ND)
