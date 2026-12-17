@@ -15611,7 +15611,6 @@
 	
 	
 	
-	(no_connect (at 234.95 182.88) (uuid "2eb7b1cc-5d63-4f7f-ac4c-e0d7e37ac2af"))
 	
 	
 	
@@ -26204,31 +26203,6 @@
 		(uuid "4360f85c-b200-4699-ac82-1f2552d22ecd")
 	)
 	(wire
-		(pts (xy 232.41 166.37) (xy 247.65 166.37))
-		(stroke (width 0) (type solid))
-		(uuid "2cd19d7a-4b06-4a99-b1b1-08c3dbdb46e8")
-	)
-	(wire
-		(pts (xy 247.65 181.61) (xy 250.19 181.61))
-		(stroke (width 0) (type solid))
-		(uuid "13d16510-3980-4ea7-a81e-5b26d5a32909")
-	)
-	(wire
-		(pts (xy 232.41 166.37) (xy 232.41 167.64))
-		(stroke (width 0) (type solid))
-		(uuid "f8316410-2afc-45aa-baba-835bad750d66")
-	)
-	(wire
-		(pts (xy 247.65 166.37) (xy 247.65 181.61))
-		(stroke (width 0) (type solid))
-		(uuid "61bb53c4-cf9d-4ff6-bb6e-39a50423aff9")
-	)
-	(wire
-		(pts (xy 250.19 180.34) (xy 250.19 181.61))
-		(stroke (width 0) (type solid))
-		(uuid "db08d11a-010b-42de-93fc-612388485a9a")
-	)
-	(wire
 		(pts (xy 237.49 163.83) (xy 255.27 163.83))
 		(stroke (width 0) (type solid))
 		(uuid "7558df1e-257d-44a3-ac81-25b8c0d44459")
@@ -26667,6 +26641,20 @@
 		(pts (xy 219.71 152.4) (xy 219.71 154.94))
 		(stroke (width 0) (type solid))
 		(uuid "b8f64d05-2dd1-4c6e-8a64-957db5bed1f2")
+	)
+	(wire
+		(pts (xy 234.95 182.88) (xy 234.95 185.42))
+		(stroke (width 0) (type solid))
+		(uuid "c9aaf9a6-5297-4ee2-9310-afffe492edef")
+	)
+	(label "J3_A"
+		(at 234.95 185.42 270)
+		(effects (font (size 1.524 1.524)) (justify right bottom))
+		(uuid "526de1bc-71fc-404c-a15b-dfe452a45f16")
+	)
+	(no_connect
+		(at 232.41 167.64)
+		(uuid "418522dc-35f6-4338-9d6d-134ad3a77d6c")
 	)
 	(sheet_instances
 		(path "/"
