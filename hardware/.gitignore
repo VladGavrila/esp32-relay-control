@@ -16,3 +16,6 @@ relay_control_board/output/pcb_sync.net
 relay_control_board/output/schematic-renders/
 # macOS
 .DS_Store
+relay_control_board_8relay/output/erc_report.rpt
+relay_control_board_8relay/output/drc_report.rpt
+relay_control_board_8relay/scripts/__pycache__/
